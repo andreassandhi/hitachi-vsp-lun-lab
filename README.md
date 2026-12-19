@@ -2,7 +2,9 @@
 
 Demo interaktif berbasis web untuk simulasi provisioning LUN pada **Hitachi VSP Storage** menggunakan **Hitachi Storage Navigator**.
 
-Buka `index.html` langsung di browser (dapat berjalan offline tanpa internet). Demo terdiri dari **27 langkah** yang mencakup:
+**Jalankan demo langsung di browser:** https://andreassandhi.github.io/hitachi-vsp-lun-lab/
+
+Atau buka `index.html` secara lokal (dapat berjalan offline tanpa internet). Demo terdiri dari **27 langkah** yang mencakup:
 1. **Login** ke Hitachi Storage Navigator
 2. **Host Group** — pembuatan Host Group, pemilihan Host Mode (`21 [VMware Extension]`), Host Mode Options, pendaftaran HBA WWN, serta pemilihan port multipath (`CL3-E` & `CL4-E`)
 3. **Verifikasi** — pengecekan status task pembuatan Host Group
