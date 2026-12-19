@@ -18,7 +18,7 @@ Atau buka `index.html` secara lokal (dapat berjalan offline tanpa internet). Dem
 |---|---|
 | Panah kanan / Spasi / Enter / klik kotak kuning | Langkah berikutnya (mendukung presenter remote) |
 | Panah kiri / Backspace | Kembali ke langkah sebelumnya |
-| `F` | Layar penuh (fullscreen) |
+| `F` | Layar penuh (hanya menampilkan layar console; tekan `F` atau `Esc` untuk keluar) |
 | `H` | Sembunyikan/tampilkan penanda (console tampil polos) |
 | `Z` | Zoom 2x ke area yang diklik |
 | `N` | Tampilkan/sembunyikan catatan presenter |

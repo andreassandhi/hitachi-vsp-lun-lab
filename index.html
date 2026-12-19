@@ -20,6 +20,7 @@ main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
 #shot{width:100%;height:100%;display:block;user-select:none}
 #hot{position:absolute;border:3px solid #ffb000;border-radius:5px;background:#ffb00022;cursor:pointer;padding:0;animation:pulse 1.4s infinite}
 #hot:hover{background:#ffb00044}
+#hot:focus:not(:focus-visible){outline:none}
 body.clean #hot{border-color:transparent;background:transparent;animation:none}
 @keyframes pulse{0%{box-shadow:0 0 0 0 #ffb000aa}100%{box-shadow:0 0 0 14px #ffb00000}}
 #hot.flash{background:#ffb000aa}
@@ -33,6 +34,13 @@ body.notes #note{display:block}
 #bar{height:3px;background:#2b3238}
 #bar i{display:block;height:100%;background:#c4122f}
 @media (max-width:700px){footer{flex-wrap:wrap}#info{flex-basis:100%}}
+body.fs{background:#000}
+body.fs header,body.fs #bar,body.fs footer{display:none}
+:fullscreen body{background:#000}
+:fullscreen header,:fullscreen #bar,:fullscreen footer{display:none}
+:-webkit-full-screen body{background:#000}
+:-webkit-full-screen header,:-webkit-full-screen #bar,:-webkit-full-screen footer{display:none}
+@media (display-mode:fullscreen){body{background:#000}header,#bar,footer{display:none}}
 </style>
 </head>
 <body>
@@ -42,7 +50,7 @@ body.notes #note{display:block}
   <button id="bNote" aria-pressed="false" title="N">Catatan presenter</button>
   <button id="bClean" aria-pressed="false" title="H">Sembunyikan penanda</button>
   <button id="bZoom" aria-pressed="false" title="Z">Zoom</button>
-  <button id="bFull" title="F">Layar penuh</button>
+  <button id="bFull" aria-pressed="false" title="F">Layar penuh</button>
 </header>
 <div id="bar"><i></i></div>
 <main><div id="stage"><div id="zoom"><img id="shot" alt=""><button id="hot"></button></div></div></main>
@@ -109,7 +117,11 @@ $("jump").onchange=e=>{show(+e.target.value);e.target.blur()};
 $("bNote").onclick=()=>{toggle("bNote",document.body.classList.toggle("notes"));fit()};
 $("bClean").onclick=()=>toggle("bClean",document.body.classList.toggle("clean"));
 $("bZoom").onclick=()=>{zoom=!zoom;toggle("bZoom",zoom);applyZoom()};
-$("bFull").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+function syncFs(){const fs=!!(document.fullscreenElement||document.webkitFullscreenElement);document.body.classList.toggle("fs",fs);toggle("bFull",fs);requestAnimationFrame(fit)}
+$("bFull").onclick=()=>{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const el=document.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}};
+document.addEventListener("fullscreenchange",syncFs);
+document.addEventListener("webkitfullscreenchange",syncFs);
+addEventListener("resize",fit);
 addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==="SELECT")return;
   const k=e.key.toLowerCase();
