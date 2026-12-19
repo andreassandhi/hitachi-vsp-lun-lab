@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hitachi VSP Gx00: Host Group, LDEV, dan LUN Path</title>
+<title>Demo VSP Hitachi Storage: Host Group, LDEV, dan LUN Path</title>
 <style>
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -37,7 +37,7 @@ body.notes #note{display:block}
 </head>
 <body>
 <header>
-  <b>Hitachi VSP Gx00: provisioning LUN ke host VMware</b>
+  <b>Demo VSP Hitachi Storage: Provisioning LUN ke Host VMware</b>
   <select id="jump" aria-label="Lompat ke langkah"></select>
   <button id="bNote" aria-pressed="false" title="N">Catatan presenter</button>
   <button id="bClean" aria-pressed="false" title="H">Sembunyikan penanda</button>
@@ -60,10 +60,10 @@ const S=[
 ["2. Host Group","Buka Ports/Host Groups/iSCSI Targets","Klik Ports/Host Groups/iSCSI Targets di Explorer.","","Alur provisioning: Host Group dulu, lalu LDEV, lalu LUN path. Layar ringkasan menunjukkan kapasitas pool dan versi firmware.",[55,316,188,20]],
 ["2. Host Group","Mulai wizard Host Group","Klik Create Host Groups.","","Tab Host Groups / iSCSI Targets menampilkan semua port: Fibre, iSCSI, dan NAS Platform. Status awal: Operation Unlocked.",[276,243,120,20]],
 ["2. Host Group","Nama Host Group dan Host Mode","Pilih Host Mode pada dropdown.","Host Group Name: Test_host | Resource Group: Any | Host Mode: 21 [VMware Extension]","Host Mode menentukan perilaku SCSI yang dilihat host. Salah pilih Host Mode adalah penyebab umum masalah di sisi host.",[291,243,281,19]],
-["2. Host Group","Referensi Host Mode per OS","Klik baris VMware.","Windows 2C | VMware 21 | HP-UX 03 | Solaris 09 | Linux 00 | AIX 0F","Tabel ini dari pembuat video, bukan layar console. Cocokkan dengan Host Attachment Guide Hitachi untuk versi array dan OS yang dipakai.",[45,321,1214,42]],
-["2. Host Group","Host Mode Options","Klik Host Mode Options, lalu centang opsi yang diperlukan dan Enable.","VMware menurut tabel video: 13, 54, 63. Di layar terlihat 2 opsi aktif, salah satunya 63 (VAAI).","Selisih antara tabel (3 opsi) dan layar (2 opsi aktif) sebaiknya disampaikan terbuka: opsi mengikuti kebutuhan lingkungan. Mengganti Host Mode mengembalikan semua opsi ke default.",[125,277,125,18]],
+["2. Host Group","Referensi Host Mode per OS","Klik baris VMware.","Windows 2C | VMware 21 | HP-UX 03 | Solaris 09 | Linux 00 | AIX 0F","Tabel referensi Host Mode per OS (bukan layar console). Cocokkan dengan Host Attachment Guide Hitachi sesuai versi array dan OS yang dipakai.",[45,321,1214,42]],
+["2. Host Group","Host Mode Options","Klik Host Mode Options, lalu centang opsi yang diperlukan dan Enable.","Referensi umum VMware: 13, 54, 63. Di layar demo terlihat 2 opsi aktif, salah satunya 63 (VAAI).","Opsi Host Mode mengikuti kebutuhan lingkungan (pada demo terlihat 2 opsi aktif). Mengganti Host Mode mengembalikan semua opsi ke default.",[125,277,125,18]],
 ["2. Host Group","Cari WWN host","Gunakan Filter pada Available Hosts, lalu klik Apply.","HBA WWN contains: ca3 (contoh)","Bila WWN host sudah login ke fabric, cukup dipilih. Bila belum muncul, daftarkan manual lewat Add New Host.",[724,393,60,20]],
-["2. Host Group","Daftarkan WWN manual","Klik Add New Host, isi data, lalu OK.","HBA WWN: 2000001100990001 (16 karakter) | Host Name: test_host (host kedua: ...0002)","Dua WWN untuk dua HBA, supaya ada dua jalur. WWN contoh dari video, ganti dengan WWN asli dari host.",[699,498,58,20]],
+["2. Host Group","Daftarkan WWN manual","Klik Add New Host, isi data, lalu OK.","HBA WWN: 2000001100990001 (16 karakter) | Host Name: test_host (host kedua: ...0002)","Dua WWN untuk dua HBA, supaya ada dua jalur. Ganti contoh WWN ini dengan WWN asli dari host.",[699,498,58,20]],
 ["2. Host Group","Pilih host dan port, lalu Add","Centang host dan port, klik Add.","CL3-E dan CL4-E (dua controller)","Satu host group per port. Dua port di controller berbeda memberi redundansi jalur untuk multipath.",[615,389,77,36]],
 ["2. Host Group","Selesaikan Host Group","Klik Finish.","Terpilih: CL3-E dan CL4-E, Test_host, 21 [VMware]","Next akan langsung lanjut ke Add LUN Paths. Di demo ini Finish dulu karena LDEV belum dibuat.",[1058,667,58,20]],
 ["2. Host Group","Konfirmasi task","Periksa daftar, klik Apply.","Task Name: 190417-CreateHostGroups","Semua perubahan konfigurasi berjalan sebagai task dalam antrean.",[1058,667,58,20]],
