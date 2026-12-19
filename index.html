@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hitachi VSP Gx00: Host Group, LDEV, dan LUN Path</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#14171a;color:#e8ecef;font:15px/1.45 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
+header,footer{padding:8px 14px;background:#1d2226}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:3px solid #c4122f}
+header b{margin-right:auto}
+button,select{font:inherit;color:inherit;background:#2b3238;border:1px solid #3d474f;border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{background:#353e45}
+button[aria-pressed=true]{background:#0b6fb8;border-color:#0b6fb8}
+main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#stage{position:relative;overflow:hidden}
+#zoom{position:absolute;inset:0;transition:transform .35s}
+#shot{width:100%;height:100%;display:block;user-select:none}
+#hot{position:absolute;border:3px solid #ffb000;border-radius:5px;background:#ffb00022;cursor:pointer;padding:0;animation:pulse 1.4s infinite}
+#hot:hover{background:#ffb00044}
+body.clean #hot{border-color:transparent;background:transparent;animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #ffb000aa}100%{box-shadow:0 0 0 14px #ffb00000}}
+#hot.flash{background:#ffb000aa}
+footer{display:flex;gap:14px;align-items:center}
+#info{flex:1;min-width:0}
+#title{font-weight:600}
+#vals{color:#ffd36b}
+#note{color:#a9b6c0;display:none}
+body.notes #note{display:block}
+#count{font-variant-numeric:tabular-nums;white-space:nowrap}
+#bar{height:3px;background:#2b3238}
+#bar i{display:block;height:100%;background:#c4122f}
+@media (max-width:700px){footer{flex-wrap:wrap}#info{flex-basis:100%}}
+</style>
+</head>
+<body>
+<header>
+  <b>Hitachi VSP Gx00: provisioning LUN ke host VMware</b>
+  <select id="jump" aria-label="Lompat ke langkah"></select>
+  <button id="bNote" aria-pressed="false" title="N">Catatan presenter</button>
+  <button id="bClean" aria-pressed="false" title="H">Sembunyikan penanda</button>
+  <button id="bZoom" aria-pressed="false" title="Z">Zoom</button>
+  <button id="bFull" title="F">Layar penuh</button>
+</header>
+<div id="bar"><i></i></div>
+<main><div id="stage"><div id="zoom"><img id="shot" alt=""><button id="hot"></button></div></div></main>
+<footer>
+  <button id="prev" aria-label="Sebelumnya">&#8592;</button>
+  <div id="info"><div id="title"></div><div id="act"></div><div id="vals"></div><div id="note"></div></div>
+  <span id="count"></span>
+  <button id="next" aria-label="Berikutnya">&#8594;</button>
+</footer>
+<script>
+const W=1307,H=698;
+// [bagian, judul, aksi, nilai, catatan presenter, hotspot x,y,w,h]
+const S=[
+["1. Login","Login Storage Navigator","Klik Login.","User: akun maintenance / administrator array","Hanya anggota Administrator User Group yang bisa login langsung ke array. Untuk operasi harian Hitachi menyarankan lewat Command Suite, sesuai peringatan di layar login.",[308,303,58,19]],
+["2. Host Group","Buka Ports/Host Groups/iSCSI Targets","Klik Ports/Host Groups/iSCSI Targets di Explorer.","","Alur provisioning: Host Group dulu, lalu LDEV, lalu LUN path. Layar ringkasan menunjukkan kapasitas pool dan versi firmware.",[55,316,188,20]],
+["2. Host Group","Mulai wizard Host Group","Klik Create Host Groups.","","Tab Host Groups / iSCSI Targets menampilkan semua port: Fibre, iSCSI, dan NAS Platform. Status awal: Operation Unlocked.",[276,243,120,20]],
+["2. Host Group","Nama Host Group dan Host Mode","Pilih Host Mode pada dropdown.","Host Group Name: Test_host | Resource Group: Any | Host Mode: 21 [VMware Extension]","Host Mode menentukan perilaku SCSI yang dilihat host. Salah pilih Host Mode adalah penyebab umum masalah di sisi host.",[291,243,281,19]],
+["2. Host Group","Referensi Host Mode per OS","Klik baris VMware.","Windows 2C | VMware 21 | HP-UX 03 | Solaris 09 | Linux 00 | AIX 0F","Tabel ini dari pembuat video, bukan layar console. Cocokkan dengan Host Attachment Guide Hitachi untuk versi array dan OS yang dipakai.",[45,321,1214,42]],
+["2. Host Group","Host Mode Options","Klik Host Mode Options, lalu centang opsi yang diperlukan dan Enable.","VMware menurut tabel video: 13, 54, 63. Di layar terlihat 2 opsi aktif, salah satunya 63 (VAAI).","Selisih antara tabel (3 opsi) dan layar (2 opsi aktif) sebaiknya disampaikan terbuka: opsi mengikuti kebutuhan lingkungan. Mengganti Host Mode mengembalikan semua opsi ke default.",[125,277,125,18]],
+["2. Host Group","Cari WWN host","Gunakan Filter pada Available Hosts, lalu klik Apply.","HBA WWN contains: ca3 (contoh)","Bila WWN host sudah login ke fabric, cukup dipilih. Bila belum muncul, daftarkan manual lewat Add New Host.",[724,393,60,20]],
+["2. Host Group","Daftarkan WWN manual","Klik Add New Host, isi data, lalu OK.","HBA WWN: 2000001100990001 (16 karakter) | Host Name: test_host (host kedua: ...0002)","Dua WWN untuk dua HBA, supaya ada dua jalur. WWN contoh dari video, ganti dengan WWN asli dari host.",[699,498,58,20]],
+["2. Host Group","Pilih host dan port, lalu Add","Centang host dan port, klik Add.","CL3-E dan CL4-E (dua controller)","Satu host group per port. Dua port di controller berbeda memberi redundansi jalur untuk multipath.",[615,389,77,36]],
+["2. Host Group","Selesaikan Host Group","Klik Finish.","Terpilih: CL3-E dan CL4-E, Test_host, 21 [VMware]","Next akan langsung lanjut ke Add LUN Paths. Di demo ini Finish dulu karena LDEV belum dibuat.",[1058,667,58,20]],
+["2. Host Group","Konfirmasi task","Periksa daftar, klik Apply.","Task Name: 190417-CreateHostGroups","Semua perubahan konfigurasi berjalan sebagai task dalam antrean.",[1058,667,58,20]],
+["3. Verifikasi","Cek status task","Status Completed. Klik Ports/Host Groups untuk memverifikasi.","","Selalu pastikan task Completed sebelum lanjut.",[55,316,188,20]],
+["4. LDEV","Host Group terbentuk","Klik Pools di Explorer.","CL3-E > Test_host (02): WWN 2000001100990001","Host group sudah berisi host dengan Host Mode 21. Berikutnya membuat volume dari pool.",[55,205,60,20]],
+["4. LDEV","Pilih pool","Klik HDT_Pool0.","HDT_Pool0: 85,88 TB, RAID Mixed, 32 pool VOL","HDT berarti tiering otomatis antar jenis drive.",[298,424,90,20]],
+["4. LDEV","Lihat Virtual Volumes","Buka tab Virtual Volumes.","V-VOL saat ini: 4","Di sini terlihat volume yang sudah ada beserta pemakaian per tier.",[363,465,114,21]],
+["4. LDEV","Mulai Create LDEVs","Klik Create LDEVs.","","LDEV adalah volume logik; setelah diberi LUN path baru terlihat sebagai LUN di host.",[276,123,86,19]],
+["4. LDEV","Provisioning type dan pool","Pastikan tipe dan pool benar.","Dynamic Provisioning | Capacity Saving: Disabled | Multi-Tier: Enable | Pool: HDT_Pool0(0)","Dynamic Provisioning = thin: kapasitas pool terpakai sesuai data yang ditulis. Pantau pemakaian pool.",[272,172,332,20]],
+["4. LDEV","Kapasitas, jumlah, dan nama","Isi Initial Number.","Capacity: 10 GB | Number of LDEVs: 2 | Prefix: test_lun_ | Initial Number: 00","Nama otomatis menjadi test_lun_00 dan test_lun_01.",[443,402,162,19]],
+["4. LDEV","LDEV ID","Pilih CU untuk LDEV ID.","LDKC 00 | CU 04 (layar berikutnya) | DEV 00 | Interval 0","Format LDEV ID: LDKC:CU:DEV. Ikuti standar penomoran di site.",[395,526,88,18]],
+["4. LDEV","Opsi lanjutan, lalu Add","Klik Add.","CLPR0 | MP Unit: Auto | Full Allocation: Disable | Tiering Policy: All(0) | New Page Tier: Middle | T10 PI: Disable","Default cukup untuk sebagian besar kebutuhan.",[635,389,77,36]],
+["5. LUN Path","Lanjut ke LUN path","Klik Next.","00:04:00 test_lun_00 | 00:04:01 test_lun_01","Next (bukan Finish) supaya pembuatan LDEV dan mapping ke host selesai dalam satu wizard.",[993,667,57,20]],
+["5. LUN Path","Pilih LDEV","Klik Next.","2 LDEV, 10 GB, DP","Wizard berubah menjadi 5 langkah.",[993,667,57,20]],
+["5. LUN Path","Pilih Host Group","Filter nama, pilih kedua host group, klik Add.","Host Group Name contains: test | CL3-E dan CL4-E","Filter membantu saat host group sudah banyak. Pastikan tidak salah pilih host.",[615,367,77,36]],
+["5. LUN Path","Host Group terpilih","Klik Next.","2 host group","Volume yang dipetakan ke dua port inilah yang nanti dilihat host lewat multipath.",[993,667,57,20]],
+["5. LUN Path","Periksa LUN ID","Klik Finish.","LUN ID 0 dan 1, sama di CL3 dan CL4","LUN ID bisa diubah lewat Change LUN IDs. Samakan antar path dan antar host dalam satu cluster.",[1058,667,58,20]],
+["5. LUN Path","Konfirmasi akhir","Periksa 4 baris LUN path, klik Apply.","Task: 190417-CreateLDEVs | 2 LDEV x 2 port = 4 path","Titik cek terakhir sebelum perubahan dijalankan di array.",[1058,667,58,20]],
+["6. Selesai","Pantau task","Task Create LDEVs berjalan (In Progress).","Setelah Completed: rescan storage di host, LUN siap diformat sebagai datastore","Ringkasan: Host Group, LDEV dari pool, LUN path, verifikasi task.",[305,273,300,19]]
+];
+const $=id=>document.getElementById(id);
+let i=0,zoom=false;
+const pad=n=>String(n).padStart(2,"0");
+S.forEach((s,k)=>{new Image().src="img/"+pad(k+1)+".jpg";
+  let g=$("jump").querySelector(`optgroup[label="${s[0]}"]`);
+  if(!g){g=document.createElement("optgroup");g.label=s[0];$("jump").append(g)}
+  g.append(new Option(`${k+1}. ${s[1]}`,k))});
+function fit(){const m=document.querySelector("main"),k=Math.min(m.clientWidth/W,m.clientHeight/H);$("stage").style.width=W*k+"px";$("stage").style.height=H*k+"px"}
+function applyZoom(){const [x,y,w,h]=S[i][5];
+  $("zoom").style.transformOrigin=`${(x+w/2)/W*100}% ${(y+h/2)/H*100}%`;$("zoom").style.transform=zoom?"scale(2)":"none"}
+function show(n){i=Math.max(0,Math.min(S.length-1,n));const [part,t,a,v,note,[x,y,w,h]]=S[i];
+  $("shot").src=`img/${pad(i+1)}.jpg`;$("shot").alt=t;
+  Object.assign($("hot").style,{left:x/W*100+"%",top:y/H*100+"%",width:w/W*100+"%",height:h/H*100+"%"});
+  $("hot").setAttribute("aria-label",a);
+  $("title").textContent=`${part} · ${t}`;$("act").textContent=a;$("vals").textContent=v;$("note").textContent=note;
+  $("count").textContent=`${i+1} / ${S.length}`;$("jump").value=i;
+  document.querySelector("#bar i").style.width=(i+1)/S.length*100+"%";
+  applyZoom();history.replaceState(null,"","#"+(i+1))}
+function toggle(btn,on){$(btn).setAttribute("aria-pressed",on)}
+$("hot").onclick=()=>show(i+1);$("next").onclick=()=>show(i+1);$("prev").onclick=()=>show(i-1);
+$("shot").onclick=()=>{const h=$("hot");h.classList.add("flash");setTimeout(()=>h.classList.remove("flash"),300)};
+$("jump").onchange=e=>{show(+e.target.value);e.target.blur()};
+$("bNote").onclick=()=>{toggle("bNote",document.body.classList.toggle("notes"));fit()};
+$("bClean").onclick=()=>toggle("bClean",document.body.classList.toggle("clean"));
+$("bZoom").onclick=()=>{zoom=!zoom;toggle("bZoom",zoom);applyZoom()};
+$("bFull").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==="SELECT")return;
+  const k=e.key.toLowerCase();
+  if(["arrowright","pagedown"," ","enter"].includes(k)){e.preventDefault();show(i+1)}
+  else if(["arrowleft","pageup","backspace"].includes(k)){e.preventDefault();show(i-1)}
+  else if(k==="home")show(0);else if(k==="end")show(S.length-1);
+  else if(k==="n")$("bNote").click();else if(k==="h")$("bClean").click();
+  else if(k==="z")$("bZoom").click();else if(k==="f")$("bFull").click();
+});
+document.querySelectorAll("header button,footer button").forEach(b=>b.addEventListener("click",()=>b.blur()));
+new ResizeObserver(fit).observe(document.querySelector("main"));
+fit();show((+location.hash.slice(1)||1)-1);
+</script>
+</body>
+</html>
